@@ -4,8 +4,10 @@ RUN apt-get update && apt-get install -y mariadb-server
 
 COPY ./tools/init.sh /usr/local/bin/init.sh
 
-COPY /etc/mysql/mariadb.cnf
+COPY ./conf/mariadb.cnf /etc/mysql/mariadb.cnf
+
+WORKDIR /usr/local/bin/
 
 RUN chmod +x /usr/local/bin/init.sh
 
-ENTRYPOINT ["init.sh"]
+ENTRYPOINT ["./init.sh"]
