@@ -6,7 +6,7 @@ chmod +x wp
 fi
 
 
-if [ ! -f wp-config.php ]; then
+if [ ! -f /var/www/html/wp-config.php ]; then
 
 cd /var/www/html
 wp core download --allow-root
@@ -18,17 +18,13 @@ wp config create \
     --allow-root 
 wp core install \
     --url="http://$DOMAIN_NAME" \
-    --title="WP_TITLE" \
-    --admin_user="WP_ADMIN_USER" \
-    --admin_password="WP_ADMIN_PASSWORD" \
-    --admin_email="WP_ADMIN_EMAIL" \
+    --title="$WP_TITLE" \
+    --admin_user="$WP_ADMIN_USER" \
+    --admin_password="$WP_ADMIN_PASSWORD" \
+    --admin_email="$WP_ADMIN_EMAIL" \
     --allow-root
-wp user create \
-    --user_login="$WP_USER_LOGIN" \
-    --user_pass="$WP_USER_PASSWORD" \
-    --user_email="WP_USER_EMAIL" \
-    --role="author" \
-    --allow-root
-
+wp user create "$WP_USER_LOGIN" "$WP_USER_EMAIL" --role="author" --user_pass="$WP_USER_PASSWORD" --allow-root
 
 fi
+
+exec php-fpm8.2 -F
