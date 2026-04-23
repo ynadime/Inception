@@ -55,6 +55,17 @@ services:
       - 21100-21110:21100-21110
     restart: unless-stopped
 
+  redis:
+    build: ./requirements/bonus/redis
+    image: redis
+    env_file:
+      - .env
+    depends_on: 
+      - wordpress
+    networks:
+      - inception
+    restart: unless-stopped
+
 volumes:
   wp:
     driver: local

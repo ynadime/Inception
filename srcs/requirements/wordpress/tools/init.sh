@@ -24,7 +24,14 @@ wp core install \
     --admin_email="$WP_ADMIN_EMAIL" \
     --allow-root
 wp user create "$WP_USER_LOGIN" "$WP_USER_EMAIL" --role="author" --user_pass="$WP_USER_PASSWORD" --allow-root
+wp config set WP_REDIS_HOST redis --allow-root
+wp config set WP_REDIS_PORT 6379 --allow-root
+wp plugin install redis-cache --allow-root --activate
+wp redis enable --allow-root
 
 fi
+
+chown -R www-data:www-data /var/www/html
+
 
 exec php-fpm8.2 -F
