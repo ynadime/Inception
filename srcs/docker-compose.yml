@@ -39,6 +39,22 @@ services:
       - inception
     restart: unless-stopped
 
+  ftp:
+    build: ./requirements/bonus/ftp
+    image: ftp
+    env_file:
+      - .env
+    depends_on: 
+      - wordpress
+    volumes:
+      - wp:/var/www/html
+    networks:
+      - inception
+    ports: 
+      - 21:21
+      - 21100-21110:21100-21110
+    restart: unless-stopped
+
 volumes:
   wp:
     driver: local
