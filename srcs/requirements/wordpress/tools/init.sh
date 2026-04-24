@@ -1,14 +1,7 @@
 #!/bin/bash
 
-if [ ! -f wp ]; then
-curl -o wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
-chmod +x wp
-fi
-
-
 if [ ! -f /var/www/html/wp-config.php ]; then
 
-cd /var/www/html
 wp core download --allow-root
 wp config create \
     --dbname="$DB_NAME" \
@@ -32,6 +25,5 @@ wp redis enable --allow-root
 fi
 
 chown -R www-data:www-data /var/www/html
-
 
 exec php-fpm8.2 -F

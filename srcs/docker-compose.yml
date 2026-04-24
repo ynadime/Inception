@@ -65,6 +65,16 @@ services:
     networks:
       - inception
     restart: unless-stopped
+  adminer:
+    build: ./requirements/bonus/adminer
+    image: adminer
+    depends_on: 
+      - mariadb
+    networks:
+      - inception
+    ports:
+      - 8080:8080
+    restart: unless-stopped
 
 volumes:
   wp:
