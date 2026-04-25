@@ -65,6 +65,7 @@ services:
     networks:
       - inception
     restart: unless-stopped
+  
   adminer:
     build: ./requirements/bonus/adminer
     image: adminer
@@ -74,6 +75,45 @@ services:
       - inception
     ports:
       - 8080:8080
+    restart: unless-stopped
+
+  portainer:
+    build: ./requirements/bonus/portainer
+    image: portainer
+    volumes:
+    - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - inception
+    ports:
+      - 9443:9443
+    restart: unless-stopped
+  
+  cadvisor:
+    build: ./requirements/bonus/cadvisor
+    image: cadvisor
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run
+      - /sys:/sts:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /dev/disk:/var/lib/docker:ro
+    networks:
+      - inception
+    ports:
+      - 8081:8080
+    restart: unless-stopped
+
+  website:
+    build: ./requirements/bonus/website/
+    image: website
+    env_file:
+      - .env
+    depends_on: 
+      - wordpress
+    ports:
+      - 80:80
+    networks:
+      - inception
     restart: unless-stopped
 
 volumes:
@@ -89,7 +129,7 @@ volumes:
       type: none
       o: bind
       device: /home/ynadime/data/db
-  
+
 networks:
   inception:
     driver: bridge
