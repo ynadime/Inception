@@ -1,1 +1,642 @@
-This file is empty hehe
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inception Dashboard - Docker Services Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            border-bottom: 3px solid #667eea;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            color: #ddd;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Dashboard Section */
+        .dashboard {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .dashboard h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #1a1a1a;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 0.5rem;
+        }
+
+        /* Service Grid */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .service-link {
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #333;
+            transition: all 0.3s ease;
+            border-left: 4px solid #667eea;
+        }
+
+        .service-link:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .service-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .service-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .service-port {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            font-family: 'Courier New', monospace;
+        }
+
+        .service-link:hover .service-port {
+            opacity: 1;
+        }
+
+        .service-description {
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Architecture Visualization */
+        .architecture {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .architecture h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #1a1a1a;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 0.5rem;
+        }
+
+        .arch-layer {
+            margin-bottom: 1.5rem;
+        }
+
+        .arch-layer-title {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        .arch-boxes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.8rem;
+        }
+
+        .arch-box {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 6px;
+            text-align: center;
+            border: 2px solid #667eea;
+            position: relative;
+        }
+
+        .arch-box.external {
+            border-color: #ff6b6b;
+            background: #ffe0e0;
+        }
+
+        .arch-box.internal {
+            border-color: #51cf66;
+            background: #e7f5ea;
+            opacity: 0.7;
+        }
+
+        .arch-box i {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #667eea;
+        }
+
+        .arch-box.external i {
+            color: #ff6b6b;
+        }
+
+        .arch-box.internal i {
+            color: #51cf66;
+        }
+
+        .arch-box-name {
+            font-weight: bold;
+            font-size: 0.85rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .arch-box-port {
+            font-size: 0.75rem;
+            color: #666;
+            font-family: monospace;
+        }
+
+        .arch-arrow {
+            text-align: center;
+            color: #667eea;
+            margin: 1rem 0;
+            font-size: 1.2rem;
+        }
+
+        /* Container Details Grid */
+        .container-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .container-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-left: 5px solid #667eea;
+        }
+
+        .container-card.bonus {
+            border-left-color: #ffd93d;
+        }
+
+        .container-card h3 {
+            margin-bottom: 0.5rem;
+            color: #1a1a1a;
+        }
+
+        .container-card p {
+            color: #666;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .info-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-badge.bonus {
+            background: #ffd93d;
+            color: #333;
+        }
+
+        .info-badge.external {
+            background: #ff6b6b;
+        }
+
+        .info-badge.internal {
+            background: #51cf66;
+        }
+
+        /* Legend */
+        .legend {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .legend h3 {
+            margin-bottom: 1rem;
+            color: #1a1a1a;
+        }
+
+        .legend-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            border: 2px solid #ddd;
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 3rem;
+            border-top: 3px solid #667eea;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .arch-boxes {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .access-hint {
+            background: #f0f7ff;
+            border-left: 4px solid #667eea;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <h1><i class="fas fa-layer-group"></i> Inception Dashboard</h1>
+            <p>Docker Infrastructure Control Hub - Access all services from here</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Main Dashboard Grid -->
+        <div class="main-grid">
+            <!-- Quick Access Panel -->
+            <div class="dashboard">
+                <h2><i class="fas fa-rocket"></i> Quick Access</h2>
+                <div class="services-grid">
+                    <!-- Core Services -->
+                    <a href="https://localhost" class="service-link" title="WordPress CMS">
+                        <div class="service-icon"><i class="fab fa-wordpress"></i></div>
+                        <div class="service-name">WordPress</div>
+                        <div class="service-port">HTTPS</div>
+                        <div class="service-description">Content management</div>
+                    </a>
+
+                    <a href="http://localhost:8080" class="service-link" title="Database Management">
+                        <div class="service-icon"><i class="fas fa-tools"></i></div>
+                        <div class="service-name">Adminer</div>
+                        <div class="service-port">:8080</div>
+                        <div class="service-description">Database admin</div>
+                    </a>
+
+                    <a href="https://localhost:9443" class="service-link" title="Container Management">
+                        <div class="service-icon"><i class="fas fa-cubes"></i></div>
+                        <div class="service-name">Portainer</div>
+                        <div class="service-port">:9443</div>
+                        <div class="service-description">Container management</div>
+                    </a>
+
+                    <a href="http://localhost:8081" class="service-link" title="Container Monitoring">
+                        <div class="service-icon"><i class="fas fa-chart-line"></i></div>
+                        <div class="service-name">cAdvisor</div>
+                        <div class="service-port">:8081</div>
+                        <div class="service-description">System monitoring</div>
+                    </a>
+
+                    <a href="ftp://localhost:21" class="service-link" title="File Transfer">
+                        <div class="service-icon"><i class="fas fa-file-upload"></i></div>
+                        <div class="service-name">FTP Server</div>
+                        <div class="service-port">:21</div>
+                        <div class="service-description">File transfer</div>
+                    </a>
+
+                    <a href="http://localhost" class="service-link" title="This Page">
+                        <div class="service-icon"><i class="fas fa-home"></i></div>
+                        <div class="service-name">Hub</div>
+                        <div class="service-port">:80</div>
+                        <div class="service-description">This dashboard</div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Architecture Overview -->
+            <div class="architecture">
+                <h2><i class="fas fa-sitemap"></i> Architecture Overview</h2>
+                
+                <div class="arch-layer">
+                    <div class="arch-layer-title">Entry Point</div>
+                    <div class="arch-boxes">
+                        <div class="arch-box external">
+                            <i class="fas fa-globe"></i>
+                            <div class="arch-box-name">Client</div>
+                            <div class="arch-box-port">Browser</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+
+                <div class="arch-layer">
+                    <div class="arch-layer-title">Load Balancing & Reverse Proxy</div>
+                    <div class="arch-boxes">
+                        <div class="arch-box external">
+                            <i class="fas fa-server"></i>
+                            <div class="arch-box-name">NGINX</div>
+                            <div class="arch-box-port">:443 HTTPS</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+
+                <div class="arch-layer">
+                    <div class="arch-layer-title">Application Services</div>
+                    <div class="arch-boxes">
+                        <div class="arch-box internal">
+                            <i class="fab fa-wordpress"></i>
+                            <div class="arch-box-name">WordPress</div>
+                            <div class="arch-box-port">Internal</div>
+                        </div>
+                        <div class="arch-box internal">
+                            <i class="fas fa-bolt"></i>
+                            <div class="arch-box-name">Redis</div>
+                            <div class="arch-box-port">:6379</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+
+                <div class="arch-layer">
+                    <div class="arch-layer-title">Data Layer</div>
+                    <div class="arch-boxes">
+                        <div class="arch-box internal">
+                            <i class="fas fa-database"></i>
+                            <div class="arch-box-name">MariaDB</div>
+                            <div class="arch-box-port">:3306</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Management Tools -->
+        <div class="dashboard" style="margin-bottom: 2rem;">
+            <h2><i class="fas fa-cogs"></i> Management Tools (External Access)</h2>
+            <div class="services-grid">
+                <a href="http://localhost:8080" class="service-link" title="Adminer">
+                    <div class="service-icon"><i class="fas fa-database"></i></div>
+                    <div class="service-name">Adminer</div>
+                    <div class="service-port">http://localhost:8080</div>
+                    <div class="service-description">SQL database browser - manage MariaDB</div>
+                </a>
+
+                <a href="https://localhost:9443" class="service-link" title="Portainer">
+                    <div class="service-icon"><i class="fas fa-boxes"></i></div>
+                    <div class="service-name">Portainer</div>
+                    <div class="service-port">https://localhost:9443</div>
+                    <div class="service-description">Docker container management UI</div>
+                </a>
+
+                <a href="http://localhost:8081" class="service-link" title="cAdvisor">
+                    <div class="service-icon"><i class="fas fa-microscope"></i></div>
+                    <div class="service-name">cAdvisor</div>
+                    <div class="service-port">http://localhost:8081</div>
+                    <div class="service-description">Container metrics and monitoring</div>
+                </a>
+
+                <a href="ftp://localhost" class="service-link" title="FTP">
+                    <div class="service-icon"><i class="fas fa-exchange-alt"></i></div>
+                    <div class="service-name">FTP Server</div>
+                    <div class="service-port">ftp://localhost:21</div>
+                    <div class="service-description">Upload/download WordPress files</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Container Details -->
+        <section>
+            <h2 style="text-align: center; color: white; font-size: 2rem; margin-bottom: 2rem;">
+                <i class="fas fa-cube"></i> Container Structure & Dependencies
+            </h2>
+
+            <div class="container-details">
+                <!-- Core Services -->
+                <div class="container-card">
+                    <h3><i class="fas fa-server"></i> NGINX</h3>
+                    <p>Reverse proxy and web server handling all incoming HTTPS connections on port 443.</p>
+                    <div>
+                        <span class="info-badge external"><i class="fas fa-globe"></i> External</span>
+                        <span class="info-badge">Port 443</span>
+                    </div>
+                    <p style="margin-top: 0.5rem;"><strong>Purpose:</strong> SSL/TLS termination, load balancing, routing requests to WordPress</p>
+                    <p style="margin-top: 0.5rem;"><strong>Volume:</strong> Shared with WordPress</p>
+                </div>
+
+                <div class="container-card">
+                    <h3><i class="fab fa-wordpress"></i> WordPress</h3>
+                    <p>Full content management system with PHP, accessible through NGINX.</p>
+                    <div>
+                        <span class="info-badge">Port 80</span>
+                        <span class="info-badge">Internal</span>
+                    </div>
+                    <p style="margin-top: 0.5rem;"><strong>Purpose:</strong> CMS for content management and website functionality</p>
+                    <p style="margin-top: 0.5rem;"><strong>Dependencies:</strong> MariaDB, Redis, NGINX</p>
+                </div>
+
+                <div class="container-card">
+                    <h3><i class="fas fa-database"></i> MariaDB</h3>
+                    <p>Relational database server storing all WordPress data.</p>
+                    <div>
+                        <span class="info-badge">Port 3306</span>
+                        <span class="info-badge internal"><i class="fas fa-lock"></i> Internal</span>
+                    </div>
+                    <p style="margin-top: 0.5rem;"><strong>Purpose:</strong> Data persistence and management</p>
+                    <p style="margin-top: 0.5rem;"><strong>Volume:</strong> Persistent storage in /home/ynadime/data/db</p>
+                </div>
+
+                <!-- Bonus Services -->
+                <div class="container-card bonus">
+                    <h3><i class="fas fa-bolt"></i> Redis</h3>
+                    <p>In-memory cache store for improved performance and session management.</p>
+                    <div>
+                        <span class="info-badge bonus"><i class="fas fa-star"></i> Bonus</span>
+                        <span class="info-badge">Port 6379</span>
+                        <span class="info-badge internal">Internal</span>
+                    </div>
+                    <p style="margin-top: 0.5rem;"><strong>Purpose:</strong> Performance optimization through caching</p>
+                    <p style="margin-top: 0.5rem;"><strong>Used by:</strong> WordPress</p>
+                </div>
+
+                <div class="container-card bonus">
+                    <h3><i class="fas fa-tools"></i> Adminer</h3>
+                    <p>Web-based database management interface accessible externally.</p>
+                    <div>
+                        <span class="info-badge bonus"><i class="fas fa-star"></i> Bonus</span>
+                        <span class="info-badge external">Port 8080</span>
+                    </div>
+                    <p style="margin-top: 0.5rem;"><strong>Purpose:</strong> Database administration and SQL execution</p>
+                    <p style="margin-top: 0.5rem;"><strong>Access:</strong> <code>http://localhost:8080</code></p>
+                </div>
+
+                <div class="container-card bonus">
+                    <h3><i class="fas fa-boxes"></i> Portainer</h3>
+                    <p>Container management platform for Docker administration.</p>
+                    <div>
+                        <span class="info-badge bonus"><i class="fas fa-star"></i> Bonus</span>
+                        <span class="info-badge external">Port 9443</span>
+                    </div>
+                    <p style="margin-top: 0.5rem;"><strong>Purpose:</strong> Visual container and service management</p>
+                    <p style="margin-top: 0.5rem;"><strong>Access:</strong> <code>https://localhost:9443</code></p>
+                </div>
+
+                <div class="container-card bonus">
+                    <h3><i class="fas fa-chart-line"></i> cAdvisor</h3>
+                    <p>Container monitoring system showing resource usage and metrics.</p>
+                    <div>
+                        <span class="info-badge bonus"><i class="fas fa-star"></i> Bonus</span>
+                        <span class="info-badge external">Port 8081</span>
+                    </div>
+                    <p style="margin-top: 0.5rem;"><strong>Purpose:</strong> Monitor container performance and health</p>
+                    <p style="margin-top: 0.5rem;"><strong>Access:</strong> <code>http://localhost:8081</code></p>
+                </div>
+
+                <div class="container-card bonus">
+                    <h3><i class="fas fa-exchange-alt"></i> FTP Server</h3>
+                    <p>File transfer protocol server for WordPress file management.</p>
+                    <div>
+                        <span class="info-badge bonus"><i class="fas fa-star"></i> Bonus</span>
+                        <span class="info-badge external">Port 21</span>
+                    </div>
+                    <p style="margin-top: 0.5rem;"><strong>Purpose:</strong> Upload/download WordPress files</p>
+                    <p style="margin-top: 0.5rem;"><strong>Volume:</strong> Shared with WordPress</p>
+                </div>
+
+                <div class="container-card bonus">
+                    <h3><i class="fas fa-globe"></i> Website</h3>
+                    <p>Static website (this dashboard) for project information.</p>
+                    <div>
+                        <span class="info-badge bonus"><i class="fas fa-star"></i> Bonus</span>
+                        <span class="info-badge external">Port 80</span>
+                    </div>
+                    <p style="margin-top: 0.5rem;"><strong>Purpose:</strong> Service hub and documentation</p>
+                    <p style="margin-top: 0.5rem;"><strong>Access:</strong> <code>http://localhost</code></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Legend -->
+        <div class="legend">
+            <h3><i class="fas fa-key"></i> Legend & Networking</h3>
+            <div class="legend-items">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #ffe0e0; border-color: #ff6b6b;"></div>
+                    <span><strong>External Access</strong> - Accessible from outside the container network</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #e7f5ea; border-color: #51cf66;"></div>
+                    <span><strong>Internal Only</strong> - Communication within container network only</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #fff8e1; border-color: #ffd93d;"></div>
+                    <span><strong>Bonus Service</strong> - Additional tools for management</span>
+                </div>
+                <div class="legend-item">
+                    <span><i class="fas fa-project-diagram"></i> <strong>Network:</strong> All containers connected via "inception" bridge network</span>
+                </div>
+            </div>
+
+            <div class="access-hint">
+                <strong>ℹ️ Access Note:</strong> Replace <code>localhost</code> with your actual domain (e.g., <code>yourdomain.com</code>) in production. 
+                WordPress is accessed through NGINX on HTTPS. Some services default to HTTPS, others to HTTP based on container configuration.
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p><i class="fas fa-info-circle"></i> Inception Dashboard - All 7 Services at a Glance</p>
+        <p style="margin-top: 0.5rem; font-size: 0.9rem;">3 Core Services (NGINX, WordPress, MariaDB) + 4 Bonus Services (Redis, Adminer, Portainer, cAdvisor, FTP)</p>
+    </footer>
+</body>
+</html>
