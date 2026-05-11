@@ -1,177 +1,140 @@
 *This project has been created as part of the 42 curriculum by ynadime.*
 
----
-
 ## Description
 
-**Inception** is a comprehensive Docker project that sets up a complete web infrastructure using containerization. The project creates a fully functional WordPress website with a MariaDB database, NGINX web server, and several bonus services for enhanced functionality and monitoring.
+Inception is a Docker infrastructure project that containerizes a complete web application stack. It deploys WordPress with MariaDB, Nginx, and additional services (Redis, FTP, Adminer, Portainer, static website) using Docker Compose.
 
-The project demonstrates advanced Docker concepts and best practices, including multi-container orchestration, networking, volume management, and environment configuration. It provides a production-like setup that can be easily deployed and managed using Docker Compose.
-
----
+The project teaches:
+- How to orchestrate multiple containers with Docker Compose
+- Container networking, volume management, and data persistence
+- SSL/TLS configuration for secure web services
+- Service dependencies and initialization scripts
 
 ## Instructions
 
 ### Prerequisites
-- Docker and Docker Compose installed on your system
-- Git installed
-- Root or sudo access (for binding ports below 1024)
-- Ability to modify `/etc/hosts` file (optional, for domain configuration)
+- Docker and Docker Compose installed
+- `.env` file in `srcs/` directory
 
-### Compilation & Installation
+### Quick Start
 
-1. **Clone the repository:**
-   ```bash
-   git clone <repository_url>
-   cd Inception
-   ```
+```bash
+# Start all services
+make up
 
-2. **Configure environment variables:**
-   - The `.env` file in `srcs/` contains all necessary configuration
-   - Update credentials and domain name as needed
+# View logs
+make logs
 
-3. **Build and start the services:**
-   ```bash
-   make up
-   ```
+# Stop services
+make down
+```
 
-4. **Verify all services are running:**
-   ```bash
-   make ps
-   ```
+### Available Commands
 
-### Common Commands
+| Command | Purpose |
+|---------|---------|
+| `make up` | Start all services (build if needed) |
+| `make down` | Stop all services |
+| `make start` | Resume stopped services |
+| `make stop` | Pause running services |
+| `make restart` | Restart all services |
+| `make logs` | View real-time service logs |
+| `make ps` | List running containers |
+| `make clean` | Remove containers and volumes |
+| `make fclean` | Full system cleanup |
+| `make re` | Clean rebuild everything |
 
-- `make up` - Build and start all containers
-- `make down` - Stop and remove all containers
-- `make stop` - Stop all containers without removing them
-- `make start` - Start stopped containers
-- `make restart` - Restart all containers
-- `make logs` - View container logs
-- `make clean` - Remove containers and volumes
-- `make fclean` - Full cleanup (includes images and networks)
-- `make re` - Clean and rebuild everything
+### Service Access
 
----
+- **WordPress**: https://ynadime.42.fr
+- **Adminer** (DB admin): http://localhost:8080
+- **Portainer** (Container management): https://localhost:9443
+- **Bonus Website**: http://localhost
+- **FTP**: localhost:21 (passive ports 21100-21110)
 
-## Project Architecture & Docker Design
+## Docker Architecture
 
-### Overview of Services
+### Virtual Machines vs Docker
 
-The Inception stack consists of the following microservices:
+| Aspect | VMs | Docker |
+|--------|-----|--------|
+| **Size** | GBs | MBs |
+| **Boot time** | Minutes | Seconds |
+| **Resource overhead** | High | Low |
+| **Isolation** | Full OS isolation | Process isolation |
 
-**Core Services:**
-- **NGINX** - Reverse proxy and web server (HTTPS on port 443)
-- **WordPress** - Content management system
-- **MariaDB** - Relational database management system
-
-**Bonus Services:**
-- **Redis** - In-memory cache store
-- **Adminer** - Database management interface (port 8080)
-- **Portainer** - Docker container management UI (port 9443)
-- **Cadvisor** - Container monitoring and analytics (port 8081)
-- **FTP** - File transfer protocol server (port 21)
-- **Website** - Static website serving (port 80)
-
-### Docker vs Virtual Machines
-
-| Aspect | Docker | Virtual Machines |
-|--------|--------|-----------------|
-| **Startup Time** | Seconds | Minutes |
-| **Resource Usage** | Lightweight, shared kernel | Heavy, full OS per VM |
-| **Portability** | Highly portable across systems | Less portable, OS-specific |
-| **Isolation** | Process-level isolation | Complete OS isolation |
-| **Image Size** | Megabytes | Gigabytes |
-| **Performance Overhead** | Minimal | Significant |
-| **Use Case** | Microservices, rapid deployment | Complete OS environments needed |
-
-**Conclusion:** Docker was chosen for Inception because it provides lightweight containerization ideal for microservices architecture, faster deployment cycles, and better resource efficiency while maintaining sufficient isolation for production workloads.
+**Choice**: Docker provides lightweight, fast containerization ideal for microservices.
 
 ### Secrets vs Environment Variables
 
-| Aspect | Secrets | Environment Variables |
-|--------|---------|----------------------|
-| **Security** | Encrypted at rest, hidden from logs | Visible in plain text |
-| **Use Case** | Sensitive data (passwords, API keys) | Non-sensitive config |
-| **Docker Support** | Docker Secrets (Swarm mode) | Native support |
-| **Our Implementation** | Stored in `.env` (for development) | Used for non-sensitive config |
-| **Best Practice** | Use secrets management tools in production | Acceptable for non-sensitive values |
+| Method | Best For |
+|--------|----------|
+| **Environment Variables** | Development, simple configs |
+| **Secrets** | Production, sensitive data |
 
-**Conclusion:** This project uses environment variables for all configuration including credentials. In production, dedicated secret management solutions (HashiCorp Vault, AWS Secrets Manager) should replace `.env` files.
+**Choice**: We use `.env` environment variables for development simplicity.
 
 ### Docker Network vs Host Network
 
-| Aspect | Docker Network (Bridge) | Host Network |
-|--------|------------------------|-------------|
-| **Isolation** | Containers isolated from host | Containers share host network |
-| **Network Stack** | Separate network namespace | Uses host's network stack |
-| **Port Mapping** | Required for external access | Direct port exposure |
-| **Performance** | Slight overhead from bridge | Better performance |
-| **Security** | Better isolation | Less isolated |
-| **Our Choice** | Bridge network (inception) | Not used |
+| Network | Benefit |
+|---------|---------|
+| **Custom Bridge** | Isolated, secure container-to-container communication |
+| **Host Network** | Direct port access, no isolation |
 
-**Conclusion:** The project uses a custom bridge network (`inception`) to isolate containers, provide service discovery via container names, and maintain clear separation between internal and external networks.
+**Choice**: Custom `inception` bridge network isolates services securely.
 
 ### Docker Volumes vs Bind Mounts
 
-| Aspect | Volumes | Bind Mounts |
-|--------|---------|------------|
-| **Management** | Docker-managed | OS filesystem-managed |
-| **Portability** | More portable | Less portable |
-| **Performance** | Optimized | Varies by OS |
-| **Use Case** | Persistent data, databases | Development, configuration |
-| **Our Implementation** | `wp` and `db` volumes | Used for mount points |
-| **Backup** | Easier with Docker tools | Manual file backup |
+| Type | Use Case |
+|------|----------|
+| **Bind Mounts** | Host file access (WordPress, MariaDB data) |
+| **Docker Volumes** | Docker-managed storage (Portainer data) |
 
-**Conclusion:** The project uses named volumes for critical data (`wp` for WordPress files, `db` for MariaDB data) with bind mounts to local directories for data persistence across container restarts.
+**Choice**: Bind mounts to `/home/ynadime/data/` for easy file access and backup.
 
-```yaml
-volumes:
-  wp:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: /home/ynadime/data/wp
-  db:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: /home/ynadime/data/db
-```
+## Services Explained
 
----
+### Core Services
+- **nginx**: Reverse proxy, handles HTTPS on port 443
+- **wordpress**: PHP-FPM application server with WordPress CMS
+- **mariadb**: MySQL-compatible database for persistent data
+
+### Bonus Services
+- **redis**: In-memory cache for performance
+- **ftp**: File transfer service for content management
+- **adminer**: Web interface for database administration
+- **portainer**: Docker container management dashboard
+- **website**: Static HTML website on port 80
+
+All services run on the `inception` bridge network and automatically restart on failure.
+
+## Data Storage
+
+- **WordPress files**: `/home/ynadime/data/wp/` (bind mount)
+- **Database files**: `/home/ynadime/data/db/` (bind mount)
+- **Portainer data**: Docker-managed volume
+
+Data persists when containers stop. Use `make clean` to delete volumes.
 
 ## Resources
 
-### Official Documentation
-- [Docker Documentation](https://docs.docker.com/)
-- [Docker Compose Documentation](https://docs.docker.com/compose/)
-- [WordPress Official](https://wordpress.org/)
-- [MariaDB Documentation](https://mariadb.com/kb/en/)
-- [NGINX Documentation](https://nginx.org/en/docs/)
+### Documentation
+- [Docker Official Docs](https://docs.docker.com/)
+- [Docker Compose Reference](https://docs.docker.com/compose/)
+- [Nginx Documentation](https://nginx.org/en/docs/)
+- [WordPress Development](https://developer.wordpress.org/)
+- [MariaDB Reference](https://mariadb.com/kb/)
 
-### Tutorials & Guides
-- [Docker Best Practices](https://docs.docker.com/develop/dev-best-practices/)
-- [WordPress in Docker](https://hub.docker.com/_/wordpress)
-- [NGINX Reverse Proxy Setup](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)
-- [Docker Networking](https://docs.docker.com/network/)
+### AI Usage
 
-### Related Technologies
-- [Redis Documentation](https://redis.io/documentation)
-- [Portainer Documentation](https://docs.portainer.io/)
-- [FTP Protocol Reference](https://tools.ietf.org/html/rfc959)
+AI was used for:
+- Generating optimized Dockerfiles for each service
+- Creating Nginx configuration for WordPress FastCGI
+- Designing docker-compose.yml service orchestration
+- Writing shell initialization scripts for containers
+- Troubleshooting container networking and volumes
 
-### How AI Was Used
+---
 
-AI was used to assist with:
-- **Architecture Design**: Recommending Docker Compose structure and best practices
-- **Documentation**: Creating comprehensive technical and user documentation
-- **Configuration**: Generating Dockerfile and docker-compose.yml configurations
-- **Troubleshooting**: Debugging containerization issues and network configuration problems
-- **Best Practices**: Ensuring compliance with Docker security and performance standards
-- **README Content**: Drafting comparison tables and technical explanations for Docker concepts
-
-AI assisted in structuring the project for maximum maintainability while adhering to the 42 curriculum requirements.
-
+For user instructions, see [USER_DOC.md](USER_DOC.md)
+For developer setup, see [DEV_DOC.md](DEV_DOC.md)

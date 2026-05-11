@@ -88,21 +88,6 @@ services:
     ports:
       - 9443:9443
     restart: unless-stopped
-  
-  cadvisor:
-    build: ./requirements/bonus/cadvisor
-    image: cadvisor
-    volumes:
-      - /:/rootfs:ro
-      - /var/run:/var/run
-      - /sys:/sts:ro
-      - /var/lib/docker:/var/lib/docker:ro
-      - /dev/disk:/var/lib/docker:ro
-    networks:
-      - inception
-    ports:
-      - 8081:8080
-    restart: unless-stopped
 
   website:
     build: ./requirements/bonus/website/
