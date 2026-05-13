@@ -153,8 +153,9 @@
 
         .arch-boxes {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(140px, auto));
             gap: 0.8rem;
+            justify-content: center;
         }
 
         .arch-box {
@@ -376,13 +377,6 @@
                         <div class="service-description">Container management</div>
                     </a>
 
-                    <a href="http://localhost:8081" class="service-link" title="Container Monitoring">
-                        <div class="service-icon"><i class="fas fa-chart-line"></i></div>
-                        <div class="service-name">cAdvisor</div>
-                        <div class="service-port">:8081</div>
-                        <div class="service-description">System monitoring</div>
-                    </a>
-
                     <a href="ftp://localhost:21" class="service-link" title="File Transfer">
                         <div class="service-icon"><i class="fas fa-file-upload"></i></div>
                         <div class="service-name">FTP Server</div>
@@ -478,13 +472,6 @@
                     <div class="service-description">Docker container management UI</div>
                 </a>
 
-                <a href="http://localhost:8081" class="service-link" title="cAdvisor">
-                    <div class="service-icon"><i class="fas fa-microscope"></i></div>
-                    <div class="service-name">cAdvisor</div>
-                    <div class="service-port">http://localhost:8081</div>
-                    <div class="service-description">Container metrics and monitoring</div>
-                </a>
-
                 <a href="ftp://localhost" class="service-link" title="FTP">
                     <div class="service-icon"><i class="fas fa-exchange-alt"></i></div>
                     <div class="service-name">FTP Server</div>
@@ -571,17 +558,6 @@
                 </div>
 
                 <div class="container-card bonus">
-                    <h3><i class="fas fa-chart-line"></i> cAdvisor</h3>
-                    <p>Container monitoring system showing resource usage and metrics.</p>
-                    <div>
-                        <span class="info-badge bonus"><i class="fas fa-star"></i> Bonus</span>
-                        <span class="info-badge external">Port 8081</span>
-                    </div>
-                    <p style="margin-top: 0.5rem;"><strong>Purpose:</strong> Monitor container performance and health</p>
-                    <p style="margin-top: 0.5rem;"><strong>Access:</strong> <code>http://localhost:8081</code></p>
-                </div>
-
-                <div class="container-card bonus">
                     <h3><i class="fas fa-exchange-alt"></i> FTP Server</h3>
                     <p>File transfer protocol server for WordPress file management.</p>
                     <div>
@@ -635,8 +611,8 @@
 
     <!-- Footer -->
     <footer>
-        <p><i class="fas fa-info-circle"></i> Inception Dashboard - All 7 Services at a Glance</p>
-        <p style="margin-top: 0.5rem; font-size: 0.9rem;">3 Core Services (NGINX, WordPress, MariaDB) + 4 Bonus Services (Redis, Adminer, Portainer, cAdvisor, FTP)</p>
+        <p><i class="fas fa-info-circle"></i> Inception Dashboard - All 6 Services at a Glance</p>
+        <p style="margin-top: 0.5rem; font-size: 0.9rem;">3 Core Services (NGINX, WordPress, MariaDB) + 3 Bonus Services (Redis, Adminer, Portainer, FTP)</p>
     </footer>
 </body>
 </html>

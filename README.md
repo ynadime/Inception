@@ -130,7 +130,6 @@ Data persists when containers stop. Use `make clean` to delete volumes.
 AI assisted in the development process for:
 - Writing comprehensive documentation (README, setup guides, troubleshooting)
 - Optimizing service Dockerfiles and initialization logic
-- Structuring Nginx configuration for WordPress FastCGI
 
 ---
 
